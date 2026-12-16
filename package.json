@@ -31,5 +31,9 @@
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.8.0": true,
+    "@pokusew/pcsclite@0.6.0": true
   }
 }
