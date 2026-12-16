@@ -32,7 +32,6 @@ export interface LevelState {
   coinsCollected: boolean[];
   coinsHeld: number;
   goalsRemaining: number[];
-  lastMoveDirection: string | null;
   cleared: boolean;
   challenge: number | null;
   moves: number;
@@ -348,7 +347,6 @@ export function useLevel(): LevelState {
     coinsCollected,
     coinsHeld,
     goalsRemaining,
-    lastMoveDirection: lastMoveDirRef.current,
     cleared,
     challenge,
     moves,

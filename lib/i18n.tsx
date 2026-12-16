@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from "react";
+import { createContext, useContext, useCallback, useSyncExternalStore, ReactNode } from "react";
 
 export type Locale = "ja" | "en" | "es";
 
@@ -228,19 +228,35 @@ const I18nContext = createContext<I18nContextType>({
   td: (key) => (translations as Record<string, Record<string, string>>)[key]?.ja ?? key,
 });
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("ja");
+// Locale is persisted in localStorage and read via useSyncExternalStore,
+// so the server render (and hydration) uses "ja" and the client then
+// switches to the saved locale without setState inside an effect.
+const localeListeners = new Set<() => void>();
 
-  useEffect(() => {
-    const saved = localStorage.getItem("locale");
-    if (saved === "ja" || saved === "en" || saved === "es") {
-      setLocaleState(saved);
-    }
-  }, []);
+function subscribeLocale(onChange: () => void) {
+  localeListeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    localeListeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function getSavedLocale(): Locale {
+  const saved = localStorage.getItem("locale");
+  return saved === "ja" || saved === "en" || saved === "es" ? saved : "ja";
+}
+
+function getServerLocale(): Locale {
+  return "ja";
+}
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const locale = useSyncExternalStore(subscribeLocale, getSavedLocale, getServerLocale);
 
   const setLocale = useCallback((l: Locale) => {
-    setLocaleState(l);
     localStorage.setItem("locale", l);
+    localeListeners.forEach((notify) => notify());
   }, []);
 
   const t = useCallback(
