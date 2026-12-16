@@ -75,6 +75,22 @@ npm run dev
 
 http://localhost:3000 を開いてください。
 
+### install スクリプトの許可 (allowScripts)
+
+npm はインストール時にパッケージの install スクリプトを自動実行せず、`package.json` の `allowScripts` で許可されたものだけを実行します。install スクリプトはサプライチェーン攻撃の経路になりやすいため、必要なものだけを許可しています。
+
+| パッケージ | 許可 | 理由 |
+|---|---|---|
+| `better-sqlite3` | 許可 | NFC カード登録の永続化に必要なネイティブモジュールをビルドする (ビルド済みバイナリを GitHub から取得し、失敗時はコンパイル) |
+| `@pokusew/pcsclite` | 許可 | NFC リーダー (PC/SC) 用ネイティブモジュールをコンパイルする |
+| `sharp` | 未許可 | Next.js の任意依存。スクリプトはビルド済みバイナリの存在確認のみで、本アプリは `next/image` を使っていない |
+| `unrs-resolver` | 未許可 | ESLint の import 解決用。スクリプトはバイナリの存在確認のみで、未許可でも `npm run lint` は動作する |
+
+- `npm install` 時に「install scripts not yet covered by allowScripts」と警告が出るのは、上の未許可の 2 つが原因であり想定どおり
+- 許可状況の確認は `npm install-scripts ls`
+- 許可済みパッケージのバージョンを上げた場合は `allowScripts` のバージョンも更新し、スクリプト内容を確認したうえで `npm install-scripts approve <pkg>` する
+- 先にスクリプトなしでインストールしてしまった場合は `npm rebuild better-sqlite3 @pokusew/pcsclite` でネイティブモジュールをビルドし直す
+
 ## NFC カードの使い方
 
 1. USB NFC リーダーを接続する
