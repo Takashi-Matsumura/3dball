@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useRef, useState, useCallback, useEffect, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import {
   PatternConfig,
@@ -39,7 +39,7 @@ interface ReplaySceneProps {
 
 export default function ReplayScene({ steps, color1, color2, scale, pattern, createdAt, gridSize: gridSizeProp, obstacles = [], branchCells = [], levelInfo, lv4Data }: ReplaySceneProps) {
   const gridSize = gridSizeProp ?? 3;
-  const startPos = levelInfo ? levelInfo.start : { col: 1, row: 1 };
+  const startPos = useMemo(() => (levelInfo ? levelInfo.start : { col: 1, row: 1 }), [levelInfo]);
   const runner = useProgramRunner();
   const { gridPos, jumping, celebrating, progIndex, handleAnimDone, handleJumpDone, handleCelebrateDone, triggerCelebrate } = runner;
   const [levelCleared, setLevelCleared] = useState(false);
