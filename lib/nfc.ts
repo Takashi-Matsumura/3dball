@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let NFC: any;
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- optional native module, absent on Vercel
 try { NFC = require("nfc-pcsc").NFC; } catch { /* not available on Vercel */ }
 const db = (() => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- db pulls in a native module, absent on Vercel
   try { return require("./db") as typeof import("./db"); } catch { return null; }
 })()
 const loadCards = db?.loadCards ?? (() => new Map<string, string>());
