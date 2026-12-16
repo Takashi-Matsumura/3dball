@@ -514,7 +514,7 @@ export function Sphere({
     };
 
     prevPos.current = { col: gridCol, row: gridRow };
-  }, [gridCol, gridRow]);
+  }, [gridCol, gridRow, gridOffset]);
 
   useFrame((_state, delta) => {
     if (!groupRef.current || !innerRef.current) return;

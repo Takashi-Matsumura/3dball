@@ -1,12 +1,10 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback, useMemo } from "react";
+import { useRef, useEffect, useEffectEvent, useState, useCallback, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useI18n } from "@/lib/i18n";
 import {
-  CELL_SIZE,
   PatternConfig,
-  NFC_DIRECTIONS,
   NFC_ICONS,
   MAX_LOOP_REPEAT,
   moveGrid,
@@ -202,8 +200,10 @@ export default function Ball() {
     },
   });
 
-  // Level: count moves, detect goal/failure, and auto-branch on "?" cells (free-move mode)
-  useEffect(() => {
+  // Level: count moves, detect goal/failure, and auto-branch on "?" cells (free-move mode).
+  // The handler is an Effect Event so it always sees the latest `level` / `runner`;
+  // the effect below decides *when* it fires.
+  const onBallSettled = useEffectEvent(() => {
     if (!level.active || level.bursting) return;
     level.countMove(gridPos);
     // Lv4: handle coin pickup / goal delivery on every arrival (both free-move and program run)
@@ -258,6 +258,9 @@ export default function Ball() {
       level.setBursting(true);
       playBurst();
     }
+  });
+  useEffect(() => {
+    onBallSettled();
   }, [gridPos, isAnimating, level.active, level.cleared, level.bursting, progMode, jumping]);
 
   // Run program step by step
@@ -398,7 +401,7 @@ export default function Ball() {
       setGridPos(resetPos);
       setIsAnimating(false);
     }
-  }, [level]);
+  }, [level, setGridPos, setIsAnimating]);
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -614,7 +617,7 @@ export default function Ball() {
         return next;
       });
     },
-    [isAnimating, jumping, progMode, progRunning, program, runProgram, level, pBlockEditing, displaySteps, showInfo, cancelDemo, startDemo, demoActive, closeProgMode]
+    [isAnimating, jumping, progMode, progRunning, program, runProgram, level, pBlockEditing, displaySteps, showInfo, cancelDemo, startDemo, demoActive, closeProgMode, gridPos, nfcConnected, resetProgIndex, setGridPos, setIsAnimating, setJumping, setPBlockEditing]
   );
 
   useEffect(() => {

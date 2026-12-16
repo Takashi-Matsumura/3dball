@@ -69,24 +69,24 @@ export function useProgramRunner() {
   // --- Animation primitives ---
 
   /** Play jump animation and wait for completion */
-  const waitJump = async (sound: () => void = playJump) => {
+  const waitJump = useCallback(async (sound: () => void = playJump) => {
     setJumping(true);
     sound();
     await new Promise<void>((resolve) => { jumpDoneResolveRef.current = resolve; });
-  };
+  }, []);
 
   /** Move ball to a position with animation and wait for completion */
-  const waitMove = async (pos: GridPos) => {
+  const waitMove = useCallback(async (pos: GridPos) => {
     playMove();
     setIsAnimating(true);
     setGridPos(pos);
     await new Promise<void>((resolve) => { animDoneResolveRef.current = resolve; });
-  };
+  }, []);
 
   // --- Execution helpers ---
 
   /** Execute a single direction move with animation. Returns new position. */
-  const execMove = async (
+  const execMove = useCallback(async (
     currentPos: GridPos, direction: string, gridSize: number,
     obstacles: GridPos[], isPassthrough: RunConfig["isPassthrough"],
     stepIdx: number, totalSteps: number,
@@ -102,10 +102,10 @@ export function useProgramRunner() {
     if (isPassthrough?.(next, stepIdx, totalSteps)) passedGoalRef.value = true;
     await waitMove(next);
     return next;
-  };
+  }, [waitJump, waitMove]);
 
   /** Execute a sequence of steps (used for BRANCH block bodies). Returns final position. */
-  const execBody = async (
+  const execBody = useCallback(async (
     body: string[], startPos: GridPos, gridSize: number,
     obstacles: GridPos[], branchCells: BranchCell[],
     isPassthrough: RunConfig["isPassthrough"],
@@ -133,7 +133,7 @@ export function useProgramRunner() {
       }
     }
     return { pos };
-  };
+  }, [execMove]);
 
   /** Run program steps with animations. Returns final position and passedGoal flag. */
   const runSteps = useCallback(async (config: RunConfig): Promise<RunResult> => {
@@ -267,12 +267,12 @@ export function useProgramRunner() {
     setProgIndex(-1);
 
     return { finalPos: currentPos, passedGoal: passedGoalRef.value, branchUsed: branchUsedRef.value, jumpCount: jumpCountRef.value };
-  }, []);
+  }, [execBody, waitJump, waitMove]);
 
   /** Trigger a jump and wait for it to complete */
   const triggerJump = useCallback(async () => {
     await waitJump();
-  }, []);
+  }, [waitJump]);
 
   /** Trigger the goal-reached celebration animation (big leap + spin + pulse) */
   const triggerCelebrate = useCallback(async () => {
